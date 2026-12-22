@@ -1,0 +1,14 @@
+# Local inventories and legacy exports
+*.dpapi
+discord_inventory*.json
+discord_server_names*.json
+*.log
+
+# Local credentials and Python environment
+.env
+.env.*
+*.key
+*.pem
+.venv/
+__pycache__/
+*.py[cod]
