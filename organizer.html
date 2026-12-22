@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Server Organizer</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#14161d;--panel:#1b1e27;--line:#2c303c;--soft:#a1a8bc;--purple:#9984ff;--green:#73dec0}
+body{margin:0;background:var(--bg);color:#f3f4fa;font:14px/1.5 "Segoe UI",Arial,sans-serif}
+button,input,select{font:inherit;color:inherit;border:1px solid var(--line);background:#212531;border-radius:8px;padding:8px 12px;min-height:36px}
+button,select,input[type=checkbox]{cursor:pointer}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:550;white-space:nowrap}
+button:hover,select:hover{background:#303544;border-color:#494e64}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #baabff;outline-offset:2px}
+.primary{background:#7657ec;border-color:#8973fd;color:white}
+.primary:hover{background:#896aff}
+.plain{background:none;border-color:transparent;color:var(--soft);padding:6px}
+.icon{width:18px;height:18px;flex-shrink:0;vertical-align:middle}
+.flex,header,.bar,.tools,.server,.brand{display:flex;align-items:center;gap:10px}
+.grow{flex:1;min-width:0}
+header{height:68px;border-bottom:1px solid var(--line);padding:0 28px;background:#191b24;position:sticky;top:0;z-index:5}
+.brand{font-size:17px;font-weight:680;letter-spacing:-.4px;margin-right:24px}
+.logo{background:linear-gradient(145deg,#a795ff,#6745e9);width:34px;height:34px;display:grid;place-items:center;border-radius:11px;box-shadow:inset 0 1px #ffffff57}
+.logo svg{width:23px;height:23px}
+nav{display:flex;gap:18px;height:100%}
+nav button{background:none;border:none;border-bottom:3px solid transparent;border-radius:0;color:var(--soft);padding:3px 4px 0}
+nav .active{border-color:var(--purple);color:white}
+small,.muted,#status{color:var(--soft);font-size:13px}
+#status{display:flex;gap:7px;align-items:center}
+#status svg{color:var(--green)}
+a{color:#baaaff}
+aside{position:fixed;top:68px;bottom:0;left:0;width:246px;background:#191b24;border-right:1px solid var(--line);padding:23px 15px 16px;display:flex;flex-direction:column;overflow:auto}
+.side{display:flex;align-items:center;border-radius:8px;color:#c3c8d8;margin-bottom:3px;flex-shrink:0}
+.side:hover{background:#222632}
+.side.active,.side.over{color:#c3b9ff;background:#302b4d}
+.side.over{outline:2px dashed #aa94ff}
+.side button{border:0;background:none;color:inherit}
+.side .filter{flex:1;justify-content:flex-start;min-width:0;gap:11px;font-weight:500;min-height:41px}
+.side small{margin-left:auto;font-size:12px}
+.side .edit{min-height:28px;padding:0 7px;opacity:.6}
+.side .edit:hover{opacity:1;background:#42465a}
+.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.label,th{font-size:11px;text-transform:uppercase;letter-spacing:1.25px;color:#959db3;font-weight:650}
+.label{margin:18px 8px 8px 12px}
+footer{margin-top:auto;padding:20px 10px 0;font-size:12px;color:var(--soft)}
+footer a{color:inherit}
+main{margin-left:246px;padding:30px 4vw 50px;max-width:1550px}
+h1,h2,p{margin:0}
+h1{font-size:29px;letter-spacing:-1px;line-height:1.3}
+h2{font-size:20px;letter-spacing:-.4px}
+.sub{margin-top:5px;color:var(--soft)}
+.bar,.tools{flex-wrap:wrap}
+.progress{background:linear-gradient(105deg,#27233e,#1e202d 70%);border:1px solid #3c3655;border-radius:13px;padding:18px 22px;margin:23px 0;display:flex;align-items:center;gap:20px}
+.progress strong{font-size:15px}
+.track{height:7px;background:#424156;border-radius:8px;overflow:hidden;margin-top:12px}
+.track div{height:100%;background:linear-gradient(90deg,#9476ff,#b9a6ff);border-radius:8px}
+.ring{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:conic-gradient(var(--purple) var(--pc),#46425b 0)}
+.ring b{border-radius:50%;background:#27243b;width:44px;height:44px;display:grid;place-items:center;font-size:13px}
+.tools{margin:20px 0 14px}
+.search{display:flex;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:0 12px;gap:9px;color:var(--soft);min-width:195px;max-width:460px}
+.search input{background:none;border:none;padding-left:0;width:100%;color:white;min-width:0}
+.search:focus-within{border-color:var(--purple)}
+.search input:focus{outline:none}
+kbd{background:#2b303d;padding:1px 6px;border-radius:4px;color:#adb6ca;font:12px monospace}
+.table{border:1px solid var(--line);border-radius:12px;overflow:auto;background:var(--panel)}
+table{border-collapse:collapse;width:100%;table-layout:fixed;min-width:704px}
+th{text-align:left;background:#20232e;height:44px;font-size:10px}
+td,th{padding:9px 10px}
+td{border-top:1px solid var(--line);height:65px}
+tr:hover td{background:#232733}
+tr.picked td{background:#2c2945}
+td:first-child,th:first-child{text-align:center;width:47px}
+td:last-child,th:last-child{text-align:center;width:76px}
+td:nth-child(3),th:nth-child(3){width:24%}
+td:nth-child(4),th:nth-child(4){width:21%}
+input[type=checkbox]{accent-color:#927bff;min-height:0;width:16px;height:16px;vertical-align:middle}
+.avatar{position:relative;width:38px;height:38px;border-radius:13px;overflow:hidden;display:grid;place-items:center;font-size:13px;font-weight:700;flex-shrink:0;background:color-mix(in srgb,currentColor 16%,#20212a)}
+.avatar img{position:absolute;width:100%;height:100%;object-fit:cover}
+.server{cursor:grab}
+.server strong{font-weight:600;display:block}
+.server small{display:block;color:#b5a3ff;font-size:12px}
+.badge{font-size:10px;font-weight:650;color:var(--green);letter-spacing:.7px;margin-left:6px}
+.cell{display:flex;align-items:center;gap:5px}
+.cell select{min-width:0;width:100%;background:transparent;padding:4px;color:inherit;border-color:transparent;text-overflow:ellipsis;font-size:13px}
+.cell select:hover{border-color:#464d60}
+option{background:#242733;color:white}
+.done{border-radius:50%;padding:0;min-height:24px;width:24px;color:transparent;background:none;border-color:#545c71}
+.done:hover{color:white}
+.done.yes{background:#73dec0;color:#112923;border-color:transparent}
+#bulk{background:#332d55;padding:10px 15px;border-radius:10px;display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;position:sticky;top:70px;z-index:3}
+#bulk:empty{display:none}
+#bulk select{max-width:195px}
+.empty{text-align:center;padding:50px 20px}
+dialog{background:#20232f;color:white;border:1px solid #41475a;padding:25px;border-radius:16px;width:min(430px,93vw);box-shadow:0 22px 100px #0008}
+dialog::backdrop{background:#080910b8;backdrop-filter:blur(4px)}
+dialog p{margin:10px 0 16px;color:#bdc3d6}
+dialog input{width:100%;margin:7px 0 16px;background:#171922}
+dialog .swatch{padding:0;min-height:28px;width:28px;border-radius:50%;border:3px solid #20232f}
+.swatch.active{outline:2px solid white}
+.actions{margin-top:24px;justify-content:flex-end;flex-wrap:wrap}
+.danger{color:#ff9797}
+.guide{border-left:3px solid var(--purple);padding:12px 18px;background:#222337;margin:18px 0;border-radius:0 9px 9px 0}
+.guide p{color:#c1c6da;margin-top:5px}
+#failure{background:#683340;padding:12px;position:sticky;top:68px;z-index:4}
+#failure:empty{display:none}
+@media(max-width:1100px){aside{width:200px;padding:16px 9px}main{margin-left:200px;padding:24px 18px}.brand{margin-right:4px}header{padding:0 16px}}
+@media(max-width:820px){aside{position:static;width:auto;display:block;max-height:210px;border-bottom:1px solid var(--line)}main{margin:0}.side{display:inline-flex;max-width:220px}.label{display:inline-flex}footer,.brand span,.ring,kbd{display:none}header{gap:6px}nav{gap:5px}.progress{flex-wrap:wrap}.progress .grow{min-width:160px}#status{font-size:11px}}
+</style>
+<header>
+<div class="brand"><div class="logo" id="logo"></div><span>Server Organizer</span></div>
+<nav><button id="plan">Plan</button><button id="clean">Cleanup</button></nav>
+<div class="grow"></div><div id="status" role="status">Connecting…</div>
+<button class="plain" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo"></button>
+<button class="plain" id="redo" title="Redo (Ctrl+Y)" aria-label="Redo"></button>
+<button class="plain" id="help" title="Help and shortcuts" aria-label="Help"></button>
+</header>
+<div id="failure" role="alert"></div>
+<aside id="side"></aside>
+<main>
+<div class="bar" id="heading"></div>
+<div class="progress" id="progress"></div>
+<div id="guide"></div>
+<div class="tools">
+<label class="search grow"><span id="glass"></span><input type="search" id="query" placeholder="Search servers" aria-label="Search servers"><kbd>/</kbd></label>
+<select id="alertFilter" aria-label="Filter by notification preference"><option value="">All notifications</option><option value="mute">Muted</option><option value="mentions">Mentions</option><option value="all">All messages</option></select>
+<select id="stage" aria-label="Filter by progress"><option value="">Any status</option><option value="pending">To do</option><option value="done">Done</option></select>
+<select id="sort" aria-label="Sort servers"><option value="name">Name A–Z</option><option value="folder">By folder</option><option value="new">New first</option></select>
+</div>
+<div id="bulk"></div>
+<div class="table"><table><thead><tr><th><input type="checkbox" id="check" aria-label="Select visible servers"></th><th id="count">Server</th><th>Folder</th><th>Notifications</th><th>Done</th></tr></thead><tbody id="rows"></tbody></table><div id="empty"></div></div>
+<p class="sub" style="font-size:12px;margin:13px 0">Drag servers onto a folder or select several to edit together. Changes here stay local.</p>
+</main>
+<dialog id="dialog"></dialog>
+<script nonce="__SESSION__">
+'use strict';
+const $=id=>document.getElementById(id);
+const paths={
+ logo:'M3 5h8l2 3h8v12H3z M7 12h10M7 16h6',
+ folder:'M2 5h8l3 3h9v12H2z',
+ grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+ box:'M3 4h18v16H3zM3 13h5l2 3h4l2-3h5',
+ plus:'M5 12h14M12 5v14',more:'M5 12h.2M12 12h.2M19 12h.2',
+ check:'M5 12l5 5L20 6',search:'M20 20l-5-5M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0',
+ undo:'M9 5l-6 6 6 6M3 11h11q7 0 7 8',redo:'M15 5l6 6-6 6M21 11H10q-7 0-7 8',
+ help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3l-1 1v1M12 17v.2',
+ spark:'M10 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2zM19 2v5M16.5 4.5h5',
+ lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3',
+ mute:'M3 3l18 18M6 6v6l-2 5h12M10 20h4M10 4q8-2 8 6v3',
+ mentions:'M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M16 8v6q0 4 4 1C25 3 7-3 3 9c-3 8 6 15 13 11',
+ all:'M6 10a6 6 0 0 1 12 0v3l2 4H4l2-4zM10 20h4',
+ arrow:'M4 12h16M14 6l6 6-6 6'
+};
+const icon=k=>'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(k==='more'?4:1.8)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[k]+'"/></svg>';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const alerts={mute:'Muted',mentions:'Mentions',all:'All messages'};
+let data,rev,demo,colors,view='*',cleanup=false,chosen=new Set(),shown=[],drag=[],past=[],future=[],saving=false,dirty=false,failed=false;
+const copy=()=>structuredClone(data);
+const folder=id=>data.folders.find(f=>f.id===id);
+const nameOf=id=>folder(id)?.name||'Uncategorized';
+const server=id=>data.servers.find(s=>s.id===id);
+const setStatus=t=>$('status').innerHTML=t;
+async function api(url,body){
+ const r=await fetch('/'+url,{method:'POST',headers:{'Content-Type':'application/json','X-Session':'__SESSION__'},body:JSON.stringify(body)});
+ if(!r.ok)throw Error(r.status===409?'Another tab changed the plan. Reload before continuing.':'Request failed ('+r.status+'). Check PowerShell.');
+ return r.json();
+}
+async function persist(){
+ dirty=true;
+ if(saving||failed)return;
+ saving=true;
+ try{
+  setStatus('Saving…');
+  while(dirty){
+   dirty=false;
+   rev=(await api('save',{revision:rev,plan:data})).revision;
+  }
+  setStatus(demo?'Demo · memory only':icon('lock')+'Encrypted & saved');
+ }catch(e){
+  failed=true;setStatus('Unsaved');
+  $('failure').textContent='Edits paused. '+e.message+' Keep this tab open to review unsaved changes.';
+ }finally{saving=false}
+}
+window.onbeforeunload=e=>{if(saving||failed||dirty){e.preventDefault();e.returnValue=''}};
+function change(action){
+ if(failed)return;
+ past.push(copy()); if(past.length>60)past.shift();
+ future=[];action();chosen.clear();render();persist();
+}
+function historyMove(from,to){
+ if(!from.length||failed)return;
+ to.push(copy());data=from.pop();chosen.clear();render();persist()
+}
+function assign(ids,key,value){
+ change(()=>ids.forEach(id=>{
+  const s=server(id);
+  if(s[key]!==value){s[key]=value;if(key!=='done')s.done=false}
+ }))
+}
+function options(entries,current){
+ return entries.map(([id,text])=>'<option value="'+esc(id)+'" '+(current===id?'selected':'')+'>'+esc(text)+'</option>').join('')
+}
+const folderList=()=>[['','Uncategorized'],...data.folders.map(f=>[f.id,f.name])];
+function matches(s,v){return v==='*'||(v==='@'&&s.new)||s.folder===v}
+function reset(){
+ $('query').value='';$('alertFilter').value='';$('stage').value='';chosen.clear()
+}
+function go(v){
+ view=v;reset();
+ if(cleanup){$('sort').value='folder';$('stage').value='pending'}
+ render()
+}
+function side(){
+ const item=(id,name,i,color)=>{
+  const n=data.servers.filter(s=>matches(s,id)&&(!cleanup||!s.done)).length;
+  return '<div class="side '+(view===id?'active':'')+'" data-id="'+id+'"><button class="filter"><span style="color:'+(color||'inherit')+'">'+icon(i)+'</span><span class="cut">'+esc(name)+'</span><small>'+n+'</small></button>'+(color?'<button class="edit" aria-label="Edit '+esc(name)+'">'+icon('more')+'</button>':'')+'</div>';
+ };
+ $('side').innerHTML=item('*','All servers','grid')+item('','Uncategorized','box')+item('@','New servers','spark')+
+ '<div class="label flex"><span class="grow">Folders</span><button class="plain" id="add" aria-label="Create folder">'+icon('plus')+'</button></div>'+
+ data.folders.map(f=>item(f.id,f.name,'folder',f.color)).join('')+
+ '<footer>'+(cleanup?'Counts show remaining tasks':'Counts show all servers')+'<br><a href="https://github.com/Karageorgiou/discord-server-organizer/blob/main/PRIVACY.md" target="_blank" rel="noreferrer">Privacy policy</a></footer>';
+ $('add').onclick=()=>edit();
+ for(const el of document.querySelectorAll('.side')){
+  const id=el.dataset.id;
+  el.querySelector('.filter').onclick=()=>go(id);
+  if(folder(id))el.querySelector('.edit').onclick=()=>edit(id);
+  if(id===''||folder(id)){
+   el.ondragover=e=>{if(drag.length){e.preventDefault();el.classList.add('over')}};
+   el.ondragleave=e=>{if(!el.contains(e.relatedTarget))el.classList.remove('over')};
+   el.ondrop=e=>{e.preventDefault();if(drag.length)assign(drag,'folder',id);drag=[]}
+  }
+ }
+}
+function render(){
+ if(!['*','','@'].includes(view)&&!folder(view))view='*';
+ $('plan').classList.toggle('active',!cleanup);$('clean').classList.toggle('active',cleanup);
+ $('undo').disabled=!past.length||failed;$('redo').disabled=!future.length||failed;
+ side();
+ const title=view==='*'?(cleanup?'Cleanup checklist':'All servers'):view==='@'?'New servers':nameOf(view);
+ $('heading').innerHTML='<div class="grow"><h1 class="cut">'+esc(title)+'</h1><p class="sub">'+
+ (cleanup?'Apply each decision in Discord, then mark the server done.':'Plan folders and notifications before making changes in Discord.')+
+ '</p></div><button id="create">'+icon('plus')+'New folder</button>';
+ $('create').onclick=()=>edit();
+ const n=data.servers.length, done=data.servers.filter(s=>s.done).length, sorted=data.servers.filter(s=>s.folder).length;
+ const count=cleanup?done:sorted,pct=n?Math.round(100*count/n):0;
+ const suggestions=data.servers.filter(s=>!s.folder&&folder(s.suggest));
+ $('progress').innerHTML='<div class="ring" style="--pc:'+pct+'%"><b>'+pct+'%</b></div><div class="grow"><div class="flex"><strong class="grow">'+count+' of '+n+' '+(cleanup?'completed':'categorized')+'</strong><small>'+(n-count)+' left</small></div><div class="track"><div style="width:'+pct+'%"></div></div></div><button class="primary" id="next">'+
+ (cleanup?('Next folder '+icon('arrow')):suggestions.length?icon('spark')+'Review suggestions ('+suggestions.length+')':'Start cleanup '+icon('arrow'))+'</button>';
+ $('next').disabled=cleanup&&done===n;
+ $('next').onclick=()=>{
+  if(!cleanup&&suggestions.length)return review(suggestions);
+  const queue=folderList().map(([id])=>id).filter(id=>data.servers.some(s=>!s.done&&s.folder===id));
+  cleanup=true;go(queue[(queue.indexOf(view)+1)%queue.length]??'*')
+ };
+ $('guide').innerHTML=cleanup?'<div class="guide"><b>In Discord</b><p>Drag one server onto another to start a folder. Right-click it to set the name and color. For each server, open Notification Settings. For Muted, mute indefinitely and suppress @everyone, @here and role mentions. Check channel overrides. For Mentions, choose Only @mentions. For All messages, choose All Messages.</p><p>Uncategorized means you haven’t picked a folder. “Done” records your own confirmation. Editing a decision reopens that task.</p></div>':'';
+ table()
+}
+function table(){
+ const q=$('query').value.toLowerCase().trim(),alert=$('alertFilter').value,stage=$('stage').value,sort=$('sort').value;
+ shown=data.servers.filter(s=>matches(s,view)&&s.name.toLowerCase().includes(q)&&(!alert||s.alerts===alert)&&(!stage||s.done===(stage==='done')));
+ shown.sort((a,b)=>(sort==='new'?Number(b.new)-Number(a.new):sort==='folder'?nameOf(a.folder).localeCompare(nameOf(b.folder)):0)||a.name.localeCompare(b.name));
+ chosen=new Set(shown.filter(s=>chosen.has(s.id)).map(s=>s.id));
+ $('count').textContent='Server ('+shown.length+')';
+ $('rows').innerHTML=shown.map(s=>{
+  const f=folder(s.folder),rec=!f&&folder(s.suggest),tint=colors[Number(s.id.slice(-3))%colors.length];
+  const initials=Array.from(s.name.trim().split(/\s+/).slice(0,2).map(w=>Array.from(w)[0]).join('').toUpperCase()).slice(0,2).join('');
+  return '<tr data-id="'+s.id+'"><td><input type="checkbox" aria-label="Select '+esc(s.name)+'"></td>'+
+   '<td><div class="server" draggable="true"><div class="avatar" style="color:'+tint+'">'+esc(initials)+
+   (s.icon_url?'<img draggable="false" loading="lazy" alt="" referrerpolicy="no-referrer" src="'+esc(s.icon_url)+'?size=64">':'')+
+   '</div><div class="grow"><strong class="cut" title="'+esc(s.name)+'">'+esc(s.name)+(s.new?'<span class="badge">NEW</span>':'')+'</strong>'+
+   (rec?'<small class="cut">Suggested · '+esc(rec.name)+'</small>':'')+'</div></div></td>'+
+   '<td><div class="cell" style="color:'+(f?.color||'#a1a8bc')+'">'+icon(f?'folder':'box')+'<select aria-label="Folder for '+esc(s.name)+'">'+options(folderList(),s.folder)+'</select></div></td>'+
+   '<td><div class="cell" style="color:'+(s.alerts==='mute'?'#adb4c6':s.alerts==='all'?'#f7ba70':'#73dec0')+'">'+icon(s.alerts)+'<select aria-label="Notifications for '+esc(s.name)+'">'+options(Object.entries(alerts),s.alerts)+'</select></div></td>'+
+   '<td><button class="done '+(s.done?'yes':'')+'" aria-pressed="'+s.done+'" aria-label="Done for '+esc(s.name)+'">'+icon('check')+'</button></td></tr>'
+ }).join('');
+ $('empty').innerHTML=shown.length?'':'<div class="empty"><h2>'+(data.servers.length?'No matching servers':'No servers in this inventory')+'</h2><p class="sub">Check the current folder and filters.</p><button id="reset">Show all servers</button></div>';
+ if($('reset'))$('reset').onclick=()=>{view='*';reset();render()};
+ for(const tr of $('rows').rows){
+  const id=tr.dataset.id,s=server(id),grab=tr.querySelector('.server');
+  const img=tr.querySelector('img');if(img){img.onerror=()=>img.remove();if(img.complete&&!img.naturalWidth)img.remove()}
+  grab.ondragstart=e=>{drag=chosen.has(id)?[...chosen]:[id];e.dataTransfer.setData('text/plain','Move selection');e.dataTransfer.effectAllowed='move'};
+  grab.ondragend=()=>{drag=[];document.querySelectorAll('.over').forEach(el=>el.classList.remove('over'))};
+  tr.querySelector('input').onchange=e=>{if(e.target.checked)chosen.add(id);else chosen.delete(id);selection()};
+  tr.querySelectorAll('select').forEach((el,i)=>el.onchange=()=>assign([id],i?'alerts':'folder',el.value));
+  tr.querySelector('button').onclick=()=>assign([id],'done',!s.done)
+ }
+ selection()
+}
+function selection(){
+ const n=chosen.size;
+ $('check').checked=!!n&&n===shown.length;$('check').indeterminate=!!n&&n<shown.length;
+ for(const tr of $('rows').rows){
+  const yes=chosen.has(tr.dataset.id);tr.classList.toggle('picked',yes);tr.querySelector('input').checked=yes
+ }
+ $('bulk').innerHTML=n?'<strong class="grow">'+n+' selected</strong><select id="move" aria-label="Move selected"><option disabled selected>Move to…</option>'+options(folderList())+'</select><select id="notify" aria-label="Set notifications"><option disabled selected>Notifications…</option>'+options(Object.entries(alerts))+'</select><button id="mark">Mark done</button><button id="clear" class="plain">Clear</button>':'';
+ if(n){
+  $('move').onchange=e=>assign([...chosen],'folder',e.target.value);
+  $('notify').onchange=e=>assign([...chosen],'alerts',e.target.value);
+  $('mark').onclick=()=>assign([...chosen],'done',true);
+  $('clear').onclick=()=>{chosen.clear();selection()}
+ }
+}
+const dlg=$('dialog');
+function modal(html){
+ dlg.innerHTML=html;dlg.showModal();$('cancel').onclick=()=>dlg.close()
+}
+function edit(id){
+ const f=folder(id);let color=f?.color||colors[0];
+ modal('<h2>'+(f?'Edit folder':'New folder')+'</h2><br><label>Folder name<input id="name" maxlength="40" placeholder="Folder name" value="'+esc(f?.name||'')+'"></label><div class="flex">'+colors.map((c,i)=>'<button aria-label="Color '+(i+1)+'" class="swatch '+(color===c?'active':'')+'" style="background:'+c+'"></button>').join('')+'</div><p id="warning" role="alert"></p><div class="actions flex">'+(f?'<button class="danger" id="remove">Remove</button>':'')+'<span class="grow"></span><button id="cancel">Cancel</button><button class="primary" id="apply">Save folder</button></div>');
+ const swatches=[...dlg.querySelectorAll('.swatch')];
+ swatches.forEach((b,i)=>b.onclick=()=>{color=colors[i];swatches.forEach(x=>x.classList.toggle('active',x===b))});
+ $('name').focus();$('name').onkeydown=e=>{if(e.key==='Enter')$('apply').click()};
+ $('apply').onclick=()=>{
+  const name=$('name').value.trim();
+  if(!name||['all servers','new servers','uncategorized',...data.folders.filter(x=>x!==f).map(x=>x.name.toLowerCase())].includes(name.toLowerCase())){
+   $('warning').textContent='Choose a unique, nonempty name.';return
+  }
+  dlg.close();
+  change(()=>{
+   if(!f)data.folders.push({id:crypto.randomUUID(),name,color});
+   else if(f.name!==name||f.color!==color){
+    Object.assign(f,{name,color});data.servers.filter(s=>s.folder===id).forEach(s=>s.done=false)
+   }
+  })
+ };
+ if(f)$('remove').onclick=()=>{
+  if(!confirm('Remove this local folder? Its servers will become uncategorized.'))return;
+  dlg.close();change(()=>{
+   data.folders=data.folders.filter(x=>x!==f);
+   data.servers.filter(s=>s.folder===id).forEach(s=>{s.folder='';s.done=false})
+  })
+ }
+}
+function review(items){
+ modal('<h2>Folder suggestions</h2><p>Based on server names across all folders. Uncheck any guesses you disagree with. Notification choices stay as they are.</p><div style="max-height:48vh;overflow:auto">'+items.map(s=>'<label class="flex" style="padding:8px 0"><input type="checkbox" checked value="'+s.id+'"><span class="grow cut" title="'+esc(s.name)+'">'+esc(s.name)+'</span><small class="cut" style="max-width:45%;color:'+folder(s.suggest).color+'">'+esc(nameOf(s.suggest))+'</small></label>').join('')+'</div><div class="actions flex"><button id="cancel">Cancel</button><button class="primary" id="apply">Apply selected</button></div>');
+ $('apply').onclick=()=>{
+  const group=[...dlg.querySelectorAll('input:checked')].map(b=>server(b.value));dlg.close();
+  if(group.length)change(()=>group.forEach(s=>{s.folder=s.suggest;s.done=false}))
+ }
+}
+function help(){
+ modal('<h2>How to use this plan</h2><p>Drag a server by its name or icon onto a folder. Use the checkboxes for bulk moves and alerts. New servers are those added at the latest refresh.</p><p>Alert settings are recommendations. University matches start on Mentions, others on Muted. Check your friends and important channels before applying anything.</p><p>Cleanup tracks manual changes. Nothing in this page edits Discord. Stop PowerShell with Ctrl+C after saving. Run <code>python organizer.py --refresh</code> to update membership.</p><p>/ &nbsp; Search<br>Ctrl+A &nbsp; Select visible servers<br>Ctrl+Z / Ctrl+Y &nbsp; Undo / Redo<br>Esc &nbsp; Clear selection</p><div class="actions flex"><button id="cancel">Close</button></div>')
+}
+async function init(){
+ const initial=await api('load',{});
+ data=initial.plan;rev=initial.revision;demo=initial.demo;colors=initial.colors;
+ setStatus(demo?'Demo · memory only':icon('lock')+'Encrypted & saved');
+ for(const id of ['logo','undo','redo','help'])$(id).innerHTML=icon(id);
+ $('glass').innerHTML=icon('search');
+ $('undo').onclick=()=>historyMove(past,future);$('redo').onclick=()=>historyMove(future,past);
+ $('help').onclick=help;
+ $('plan').onclick=()=>{cleanup=false;go('*')};
+ $('clean').onclick=()=>{cleanup=true;go('*')};
+ $('query').oninput=table;
+ for(const id of ['stage','sort','alertFilter'])$(id).onchange=table;
+ $('check').onchange=e=>{chosen=new Set(e.target.checked?shown.map(s=>s.id):[]);selection()};
+ document.onkeydown=e=>{
+  if(dlg.open||e.target.matches('input:not([type=checkbox]),select'))return;
+  if(e.key==='/'){e.preventDefault();$('query').focus()}
+  if(e.key==='Escape'){chosen.clear();selection()}
+  if(e.ctrlKey||e.metaKey){
+   const key=e.key.toLowerCase();
+   if(['a','z','y'].includes(key))e.preventDefault();
+   if(key==='a'){chosen=new Set(shown.map(s=>s.id));selection()}
+   if(key==='z'&&!e.shiftKey)$('undo').click();
+   if(key==='y'||(key==='z'&&e.shiftKey))$('redo').click()
+  }
+ };
+ render()
+}
+init().catch(e=>{$('failure').textContent='Cannot load plan. Restart the organizer and open its local address. '+e.message})
+</script>
+</html>
